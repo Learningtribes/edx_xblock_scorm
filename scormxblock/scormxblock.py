@@ -4,11 +4,11 @@ from __future__ import absolute_import, division, print_function, unicode_litera
 from copy import deepcopy
 import io
 import os
-import pkg_resources
 import uuid
 import logging
 import re
 from collections import namedtuple
+from importlib.resources import files
 
 from lxml import etree
 import six
@@ -619,11 +619,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
 
     def resource_string(self, path):
         """Handy helper for getting resources from our kit."""
-        data = pkg_resources.resource_string(__name__, path)
-
-        # if isinstance(data, unicode):
-        # raise ValueError("isinstance")
-        return data if isinstance(data, six.text_type) else data.decode("utf8")
+        return files('scormxblock').joinpath(path.lstrip('/')).read_text(encoding='utf-8')
 
     def render_template(self, template_path, context={}):
 

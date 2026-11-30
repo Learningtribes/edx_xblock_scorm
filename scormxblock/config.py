@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import pkg_resources
 
 class _ScormComponent(object):
     """Hold information of an scorm web content component on Studio page.

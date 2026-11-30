@@ -30,7 +30,8 @@ setup(
     install_requires=[
         'Django>=5.2,<6',
         'XBlock>=6.1,<7',
-        'lxml>=5,<6',
+        # Match platform runtime-public.in minor (lxml==5.3.2); avoid float to 5.4+ wheels.
+        'lxml>=5.3.2,<5.4',
         'user-agents>=2.1',
         'fs>=2.4.16',
         'openedx-django-pyfs>=4.0.0',
