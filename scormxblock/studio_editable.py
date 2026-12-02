@@ -23,6 +23,9 @@ class StudioEditableXBlockMixin(BaseEditor):
             return text
         return service.gettext(text)
 
+    # Upstream BaseEditor._make_field_info still calls self.ugettext(...).
+    ugettext = gettext
+
     def _make_field_info(self, field_name, field):
         info = super()._make_field_info(field_name, field)
         if info is None:

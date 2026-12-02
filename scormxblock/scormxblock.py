@@ -402,7 +402,6 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
                 bytes_io = BytesIO(zip_file.read())
 
             bytes_io.seek(0)
-            # uuid.hex is text on Py3 and bytes-like str on Py2; never call .decode on text.
             file_path = str(pkg_id) + '.zip'
             if isinstance(self.fs, OSFS):
                 with self.fs.open(file_path, 'wb') as os_file:
@@ -415,7 +414,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
 
     def _upload_scorm_pkg(self, pkg, pkg_id):
         fs, zip_contents = self._read_zip(pkg)
-        _ = self.runtime.service(self, 'i18n').gettext
+        _ = self.gettext
         pkg_id_text = str(pkg_id)
 
         try:
