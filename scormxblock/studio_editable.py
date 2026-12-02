@@ -16,7 +16,7 @@ loader = ResourceLoader(__name__)
 class StudioEditableXBlockMixin(BaseEditor):
     """Preserve LT File/readonly controls without replacing upstream validation."""
 
-    def ugettext(self, text):
+    def gettext(self, text):
         """Translate text with the XBlock i18n service."""
         service = self.runtime.service(self, 'i18n')
         if service is None:
@@ -30,7 +30,7 @@ class StudioEditableXBlockMixin(BaseEditor):
         info['is_readonly'] = field.runtime_options.get('readonly', False)
         if isinstance(field, File):
             info.update(type='file', is_set=False, accept=field.accept,
-                        extra_description=self.ugettext(field.extra_description),
+                        extra_description=self.gettext(field.extra_description),
                         optional_values=[])
             if field_name + 's' in self.fields:
                 info['optional_values'] = self.fields[field_name + 's'].read_from(self)

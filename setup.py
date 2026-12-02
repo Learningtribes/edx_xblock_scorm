@@ -35,7 +35,6 @@ setup(
         'user-agents>=2.1',
         'fs>=2.4.16',
         'openedx-django-pyfs>=4.0.0',
-        'six>=1.16',
     ],
     entry_points={
         'xblock.v1': [

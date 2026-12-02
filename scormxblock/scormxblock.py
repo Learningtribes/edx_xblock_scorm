@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 from copy import deepcopy
 import io
@@ -11,8 +10,7 @@ from collections import namedtuple
 from importlib.resources import files
 
 from lxml import etree
-import six
-from six.moves.urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urlparse
 import user_agents
 import boto3
 import traceback
@@ -364,7 +362,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
 
         except Exception as e:
             logging.error(
-                u"Error in studio_upload_files: {0}\n{1}".format(str(e), traceback.format_exc())
+                "Error in studio_upload_files: {0}\n{1}".format(str(e), traceback.format_exc())
             )
             return Response(
                 status=500,
@@ -377,18 +375,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
         zip_contents = {}
 
         for filename in input_zip.namelist():
-            if six.PY2 and isinstance(filename, six.text_type):
-                newname = filename.encode('utf-8')
-            elif six.PY2 and isinstance(filename, six.binary_type):
-                try:
-                    filename.decode('utf-8')
-                    newname = filename
-                except UnicodeDecodeError:
-                    uname = filename.decode('latin-1')
-                    newname = uname.encode('utf-8')
-            else:
-                newname = filename
-            zip_contents[newname] = input_zip.read(filename)
+            zip_contents[filename] = input_zip.read(filename)
 
         in_memory = BytesIO()
         zf = ZipFile(in_memory, mode="w")
@@ -416,7 +403,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
 
             bytes_io.seek(0)
             # uuid.hex is text on Py3 and bytes-like str on Py2; never call .decode on text.
-            file_path = six.ensure_text(pkg_id) + u'.zip'
+            file_path = str(pkg_id) + '.zip'
             if isinstance(self.fs, OSFS):
                 with self.fs.open(file_path, 'wb') as os_file:
                     os_file.write(bytes_io.getvalue())
@@ -428,12 +415,12 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
 
     def _upload_scorm_pkg(self, pkg, pkg_id):
         fs, zip_contents = self._read_zip(pkg)
-        _ = self.runtime.service(self, 'i18n').ugettext
-        pkg_id_text = six.ensure_text(pkg_id)
+        _ = self.runtime.service(self, 'i18n').gettext
+        pkg_id_text = str(pkg_id)
 
         try:
             if isinstance(self.fs, OSFS):
-                copy_dir(fs, u'/', self.fs, pkg_id_text)
+                copy_dir(fs, '/', self.fs, pkg_id_text)
             else:
                 s3_client = self.get_s3_client()
                 # Get S3 target prefix from XBlock filesystem
@@ -455,7 +442,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
                 def upload_file_to_s3(file_path, file_content):
                     """Upload a single file to S3"""
                     try:
-                        if isinstance(file_path, six.binary_type):
+                        if isinstance(file_path, bytes):
                             file_path = file_path.decode('utf-8')
                         s3_key = os.path.join(s3_base_path, file_path)
 
@@ -489,7 +476,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
                         return True, file_path
                     except Exception as e:
                         logging.error(
-                            u"Error uploading {0}: {1}\n{2}".format(file_path, str(e), traceback.format_exc())
+                            "Error uploading {0}: {1}\n{2}".format(file_path, str(e), traceback.format_exc())
                         )
                         return False, file_path
 
@@ -513,11 +500,11 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
                         if not success:
                             failed_files.append(file_path)
 
-                        logging.info(u"Upload progress: {0}/{1} - {2}".format(completed, file_count, file_path))
+                        logging.info("Upload progress: {0}/{1} - {2}".format(completed, file_count, file_path))
 
                 # Check if any files failed to upload
                 if failed_files:
-                    logging.error(u"Failed to upload {0} files: {1}".format(len(failed_files), failed_files))
+                    logging.error("Failed to upload {0} files: {1}".format(len(failed_files), failed_files))
                     raise XBlockSaveError([], ['scorm_pkg'], _('Error in uploading some files to S3'))
 
         except IOError:
@@ -634,7 +621,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
 
         data = {}
         pkg_url = ''
-        for k, v in six.iteritems(self.fields):
+        for k, v in self.fields.items():
             if k in fields:
                 if not only_value:
                     data[k] = v
@@ -735,12 +722,12 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
         return fragment
 
     def raise_handler_error(self, msg):
-        _ = self.ugettext
+        _ = self.gettext
         raise JsonHandlerError(400, _(msg))
 
     @XBlock.json_handler
     def sync_runtime_info(self, data, suffix=''):
-        _ = self.ugettext
+        _ = self.gettext
         try:
             package_version = data['package_version']
             package_date = data['package_date']
@@ -773,7 +760,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
 
     @XBlock.json_handler
     def scorm_get_value(self, data, suffix=''):
-        _ = self.ugettext
+        _ = self.gettext
         try:
             name = data['name']
             package_version = data['package_version']
@@ -874,7 +861,7 @@ class ScormXBlock(StudioEditableXBlockMixin, ScorableXBlockMixin, XBlock):
         package_version = post_data.pop('package_version', '')
         expired, need_update = self.is_runtime_data_expired(package_date)
         update_data = {}
-        for x, y in six.iteritems(post_data):
+        for x, y in post_data.items():
             update_data[x] = y
         if expired:
             self.scorm_runtime_data = {}
